@@ -1,0 +1,158 @@
+---
+.title = "Writing a Simple Scanner in Zig",
+.date = @date("2026-02-15T00:00:00"),
+.author = "Quint",
+.layout = "post.shtml",
+.draft = false,
+.tags = ["zig", "scanner"],
+---
+
+I recently started [zpars](https://github.com/q-uint/zpars), a small parser playground in Zig.
+The first goal: scan [ABNF](https://www.rfc-editor.org/rfc/rfc5234) grammars into tokens.
+ABNF (Augmented Backus-Naur Form) is the meta-language used to define the syntax of many internet
+standards --- from HTTP to email headers --- so it makes a solid first target.
+
+This post walks through the scanner implementation.
+
+## Tokens
+
+Before scanning anything we need to define what a token looks like.
+Every token is just a tagged slice into the original source text:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Token.zig').language('zig').lines(3,11))
+
+No copying, no heap allocations per token --- just an offset, a length, and a line number.
+The `tag` field carries the kind:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Token.zig').language('zig').lines(14,43))
+
+A helper method recovers the original text when you need it:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Token.zig').language('zig').lines(46,48))
+
+## The Scanner
+
+The scanner struct holds everything needed for a single pass over the source:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(4,17))
+
+`start` marks the beginning of the lexeme currently being scanned.
+`current` is the read head --- always pointing at the *next* character to consume.
+The separation between the two is what lets us capture multi-character tokens without
+buffering anything.
+
+Initialization is straightforward:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(19,28))
+
+Note that `std.ArrayList` in Zig starts as `.empty` --- no allocation happens until
+the first `append`.
+
+## The Main Loop
+
+`scanTokens` drives the whole process:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(34,51))
+
+Each iteration resets `start` to `current`, scans one token, and loops.
+After the input is exhausted we append a sentinel `eof` token so consumers
+never have to worry about bounds.
+
+## Scanning Individual Tokens
+
+The core of the scanner is a big `switch` on the current character.
+Single-character tokens are the simplest case:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(53,61))
+
+The `=` character needs a look-ahead --- it could be `=` (definition) or `=/`
+(incremental alternative):
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(62,62))
+
+`match` is a conditional advance: if the next character is `/`, consume it and return
+`true`; otherwise leave the cursor alone.
+
+### Strings and Prose
+
+ABNF has two kinds of delimited literals: `"quoted strings"` and `<prose values>`.
+Both follow the same pattern --- advance until the closing delimiter or end-of-input:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(64,76))
+
+If we hit the end before finding the closing quote, we emit `.invalid`.
+
+### Numeric Values
+
+ABNF numeric values start with `%` followed by a base indicator (`b`, `d`, or `x`),
+then digits in that base. They can also include `.` for concatenation (`%x41.42.43`)
+or `-` for ranges (`%x41-5A`):
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(91,112))
+
+The `consumeDigits` helper handles the digit-dot-digit and digit-dash-digit patterns generically
+by accepting a function pointer for the digit predicate:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(185,203))
+
+This is one of the places where Zig's first-class function pointers feel natural.
+There is no generics ceremony --- just pass the predicate directly.
+
+### Rulenames, Numbers, and Whitespace
+
+The `else` branch handles identifiers (rulenames), bare numbers for repetition operators,
+and everything else:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(136,150))
+
+Whitespace (spaces and tabs) is silently skipped. Newlines get their own token since
+they are significant in ABNF --- they terminate rules:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(122,134))
+
+## Primitive Operations
+
+The scanner relies on a handful of small helpers that operate on the character stream:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/Scanner.zig').language('zig').lines(154,203))
+
+`peek` returns `0` at end-of-input, which naturally falls through every
+character comparison without needing explicit end checks everywhere.
+
+## Wiring It Up
+
+The `main.zig` reads a file, runs the scanner, and prints each token:
+
+[]($code.buildAsset('writing-a-simple-scanner-in-zig/main.zig').language('zig').lines(4,38))
+
+Running it on ABNF's own grammar definition (`zig build run -- examples/rfc5234.abnf`)
+produces output like:
+
+```
+[1:  0] rulename         "rulelist"
+[1:  9] equals           "="
+[1: 11] number           "1"
+[1: 12] star             "*"
+[1: 13] left_paren       "("
+[1: 14] rulename         "rule"
+...
+```
+
+Each line shows the line number, byte offset, token tag, and the actual lexeme from
+the source.
+
+## Takeaways
+
+A few things stood out while writing this:
+
+- **Zero-copy tokens work well.** Storing offsets into the source string avoids
+  allocations per token and keeps the data cache-friendly.
+- **`std.ArrayList` with explicit allocator.** Zig's approach of passing the allocator
+  explicitly makes it obvious where memory comes from and easy to swap allocators later.
+- **Function pointers for digit predicates.** No generics or comptime needed ---
+  `consumeDigits` takes a plain function pointer and the compiler can still inline it.
+- **The scanner is ~180 lines.** ABNF is a small language, and Zig doesn't get in the
+  way. No boilerplate, no ceremony.
+
+The full source is at [github.com/q-uint/zpars](https://github.com/q-uint/zpars).
+Next step: building a parser on top of these tokens.

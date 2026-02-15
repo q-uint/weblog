@@ -1,0 +1,18 @@
+<extend template="base.shtml">
+<head id="head">
+</head>
+<body id="body">
+	<div :html="$page.content()"></div>
+	<div>
+		<h2>Random Stuff</h2>
+		<div :loop="$page.subpages()">
+			<span class="date" :text="$loop.it.date.format('January 02, 2006')"></span>
+			<a class="title" href="$loop.it.link()">
+				<h3 :text="$loop.it.title"></h3>
+			</a>
+			<span class="tags" :loop="$loop.it.tags">
+				<span class="tag" :text="$loop.it"></span>
+			</span>
+		</div>
+	</div>
+</body>

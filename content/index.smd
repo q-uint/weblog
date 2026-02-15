@@ -1,0 +1,11 @@
+---
+.title = "weblog",
+.date = @date("2026-02-15T00:00:00"),
+.author = "Quint",
+.layout = "index.shtml",
+.draft = false,
+---
+
+A personal weblog?
+
+I like to play around with parsers, developer tools, and standards implementations in Go, Zig, and Rust.

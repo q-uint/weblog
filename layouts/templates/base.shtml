@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+	<head id="head">
+		<meta charset="utf-8">
+		<meta name="viewport" content="initial-scale=1">
+		<title :text="$site.title"></title>
+		<link type="text/css" rel="stylesheet" href="$site.asset('style.css').link()">
+		<link type="text/css" rel="stylesheet" href="$site.asset('code.css').link()">
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+		<super>
+	</head>
+	<body id="body">
+		<h1 class="site-title"><span :text="$site.title"></span></h1>
+		<nav>
+			<a href="$site.page('').link()">Home</a>
+			&nbsp; • &nbsp;
+			<a href="$site.page('blog').link()">Blog</a>
+		</nav>
+		<super>
+		<footer>
+			<span>&copy; 2026 <span :text="$site.title"></span></span>
+			<span>
+				Built with <a href="https://zine-ssg.io/" target="_blank">Zine</a>
+				&nbsp; • &nbsp;
+				<a href="https://github.com/q-uint" target="_blank"><s>GitHub</s></a>
+				&nbsp; • &nbsp;
+				<a href="https://codeberg.org/quint" target="_blank">Codeberg</a>
+				&nbsp; • &nbsp;
+				<a href="$site.page('blog').link().addPath('index.xml')">RSS</a>
+			</span>
+		</footer>
+	</body>
+</html>
