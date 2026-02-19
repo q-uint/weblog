@@ -9,8 +9,12 @@
 
 I recently started [zpars](https://github.com/q-uint/zpars), a small parser playground in Zig.
 The first goal: scan [ABNF](https://www.rfc-editor.org/rfc/rfc5234) grammars into tokens.
-ABNF (Augmented Backus-Naur Form) is the meta-language used to define the syntax of many internet
+ABNF¹ is the meta-language used to define the syntax of many internet
 standards --- from HTTP to email headers --- so it makes a solid first target.
+
+```=html
+<aside class="sidenote">¹ Augmented Backus-Naur Form, defined in <a href="https://www.rfc-editor.org/rfc/rfc5234" target="_blank">RFC 5234</a>.</aside>
+```
 
 This post walks through the scanner implementation.
 
