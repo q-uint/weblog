@@ -4,15 +4,34 @@
 <body id="body">
 	<div :html="$page.content()"></div>
 	<div>
+		<h2><a href="$site.taxonomy('series').link()">Series</a></h2>
+		<ul class="series-list" :loop="$site.taxonomy('series').terms()">
+			<li>
+				<a href="$loop.it.link()" :text="$loop.it.name"></a>
+				<span class="count">(<span :text="$loop.it.count()"></span>)</span>
+			</li>
+		</ul>
+	</div>
+	<div>
 		<h2>Random Stuff</h2>
 		<div :loop="$page.subpages()">
-			<span class="date" :text="$loop.it.date.format('January 02, 2006')"></span>
-			<a class="title" href="$loop.it.link()">
-				<h3 :text="$loop.it.title"></h3>
-			</a>
-			<span class="tags" :loop="$loop.it.tags">
-				<span class="tag" :text="$loop.it"></span>
-			</span>
+			<article class="post-summary">
+				<span class="date" :text="$loop.it.date.format('January 02, 2006')"></span>
+				<a class="title" href="$loop.it.link()">
+					<h3 :text="$loop.it.title"></h3>
+				</a>
+				<span class="tags" :loop="$loop.it.tags">
+					<a class="$loop.it.prefix('tag tag-')" href="$loop.it.lower().prefix('/tags/').suffix('/')" :text="$loop.it"></a>
+				</span>
+			</article>
 		</div>
+	</div>
+	<div>
+		<h2><a href="$site.taxonomy('tags').link()">Tags</a></h2>
+		<span class="tags" :loop="$site.taxonomy('tags').terms()">
+			<a class="tag" href="$loop.it.link()"
+				><span :text="$loop.it.name"></span> (<span :text="$loop.it.count()"></span>)</a
+			>
+		</span>
 	</div>
 </body>

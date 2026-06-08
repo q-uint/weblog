@@ -4,8 +4,12 @@
     .fingerprint = 0x1766eab8561a0a96,
     .dependencies = .{
         .zine = .{
-            .url = "git+https://github.com/kristoff-it/zine#v0.11.2",
-            .hash = "zine-0.11.2-ou6nINh3FgANNoH-3RUaEWOc3ax5zfWiL8a4lt4hDhpG",
+            .url = "git+https://github.com/q-uint/zine#eac08713d063586c161fca211533fea77c074b22",
+            .hash = "zine-0.11.2-ou6nIOP2LQEjDaFMl66BKm90rQfixSh6AdAGyRidB8EP",
+        },
+        .zpars = .{
+            .url = "git+https://github.com/q-uint/zpars#6bf29dda268c4907b392fa71b4f056af24f9a6ad",
+            .hash = "zpars-0.0.0-UWNB40v6EQA3WWsUqVZfTWrLD1RUJFjdJ93sZEQ1M_6t",
         },
     },
     .paths = .{

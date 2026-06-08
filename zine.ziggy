@@ -1,7 +1,29 @@
 Site {
     .title = "[we]blog",
     .host_url = "https://weblog.0x51.dev",
-    .content_dir_path = "content",
+    .content_dir_path = ".content-cache",
     .layouts_dir_path = "layouts",
     .assets_dir_path = "assets",
+    .static_assets = [
+        "fonts/JetBrainsMono-Latin.woff2",
+        "fonts/JetBrainsMono-LatinExt.woff2",
+        "fonts/Literata-Latin.woff2",
+        "fonts/Literata-Latin-Italic.woff2",
+        "fonts/Literata-LatinExt.woff2",
+        "fonts/Literata-LatinExt-Italic.woff2",
+        "fonts/SpaceGrotesk-Latin.woff2",
+        "fonts/SpaceGrotesk-LatinExt.woff2",
+    ],
+    .taxonomies = [
+        TaxonomyConfig {
+            .name = "tags",
+            .layout = "tags.shtml",
+            .term_layout = "tag.shtml",
+        },
+        TaxonomyConfig {
+            .name = "series",
+            .layout = "series.shtml",
+            .term_layout = "serie.shtml",
+        },
+    ],
 }

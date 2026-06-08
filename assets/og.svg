@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+	<defs>
+		<style>
+			@font-face {
+				font-family: "Space Grotesk";
+				src: url("og/SpaceGrotesk.ttf") format("truetype");
+			}
+		</style>
+	</defs>
+	<rect width="1200" height="630" fill="#ffffff"/>
+	<rect x="0" y="0" width="1200" height="12" fill="#1a5c97"/>
+	<g font-family="Space Grotesk, sans-serif" text-anchor="start">
+		<text x="80" y="320" font-size="180" font-weight="700" fill="#1a1a1a">
+			<tspan fill="#1a5c97">[</tspan>we<tspan fill="#1a5c97">]</tspan>blog
+		</text>
+		<text x="80" y="400" font-size="40" font-weight="400" fill="#666666">
+			parsers · developer tools · standards
+		</text>
+		<text x="80" y="560" font-size="28" font-weight="400" fill="#888888">
+			weblog.0x51.dev
+		</text>
+	</g>
+</svg>

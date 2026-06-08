@@ -1,0 +1,16 @@
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+	<url>
+		<loc :text="$site.host_url.addPath($site.page('').link())"></loc>
+		<lastmod :text="$build.generated.format('2006-01-02')"></lastmod>
+	</url>
+	<url>
+		<loc :text="$site.host_url.addPath($site.page('blog').link())"></loc>
+		<lastmod :text="$build.generated.format('2006-01-02')"></lastmod>
+	</url>
+	<ctx :loop="$site.page('blog').subpages()">
+		<url>
+			<loc :text="$site.host_url.addPath($loop.it.link())"></loc>
+			<lastmod :text="$loop.it.date.format('2006-01-02')"></lastmod>
+		</url>
+	</ctx>
+</urlset>

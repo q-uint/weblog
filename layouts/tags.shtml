@@ -1,0 +1,13 @@
+<extend template="base.shtml">
+<head id="head">
+</head>
+<body id="body">
+	<ctx :if="$page.taxonomy?()">
+		<h1 :text="$if.name"></h1>
+		<span class="tags" :loop="$if.terms()">
+			<a class="tag" href="$loop.it.link()"
+				><span :text="$loop.it.name"></span> (<span :text="$loop.it.count()"></span>)</a
+			>
+		</span>
+	</ctx>
+</body>

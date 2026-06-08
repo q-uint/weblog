@@ -1,8 +1,21 @@
 ---
 .title = "weblog",
+.description = "Notes on parsers, developer tools, and standards implementations in Go, Zig, and Rust.",
 .date = @date("2026-02-15T00:00:00"),
-.author = "Quint",
+.author = "Quint Daenen",
 .layout = "index.shtml",
+.alternatives = [
+    {
+        .name = "sitemap",
+        .layout = "sitemap.xml",
+        .output = "sitemap.xml",
+    },
+    {
+        .name = "robots",
+        .layout = "robots.shtml",
+        .output = "robots.txt",
+    },
+],
 .draft = false,
 ---
 

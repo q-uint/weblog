@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+	<rect width="1200" height="630" fill="#ffffff"/>
+	<rect x="0" y="0" width="1200" height="12" fill="#1a5c97"/>
+	<g font-family="Space Grotesk, sans-serif" text-anchor="start">
+		<text x="80" y="320" font-size="80" font-weight="700" fill="#1a1a1a">{{TITLE_TSPANS}}</text>
+		<text x="80" y="560" font-size="32" font-weight="400" fill="#888888">weblog.0x51.dev</text>
+	</g>
+</svg>

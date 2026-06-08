@@ -1,0 +1,14 @@
+<extend template="base.shtml">
+<head id="head">
+</head>
+<body id="body">
+	<ctx :if="$page.taxonomy?()">
+		<h1 :text="$if.name"></h1>
+		<ul class="series-list" :loop="$if.terms()">
+			<li>
+				<a href="$loop.it.link()" :text="$loop.it.name"></a>
+				<span class="count">(<span :text="$loop.it.count()"></span>)</span>
+			</li>
+		</ul>
+	</ctx>
+</body>

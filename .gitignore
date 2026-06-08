@@ -1,3 +1,6 @@
+.content-cache/
+.snippet-cache/
 .zig-cache/
 public/
 zig-out/
+zig-pkg/

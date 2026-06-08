@@ -1,4 +1,0 @@
-{
-  "source": "codeberg:quint/zpars@8460c3e22c900de94d45d04c9bb32876e59f4bd2",
-  "files": ["src/Scanner.zig", "src/Token.zig", "src/main.zig"]
-}
