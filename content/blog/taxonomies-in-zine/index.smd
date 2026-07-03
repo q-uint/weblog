@@ -1,13 +1,13 @@
 ---
 .title = "Taxonomies in Zine",
 .description = "How a small fork teaches Zine to group pages by tags and custom frontmatter fields.",
-.date = @date("2026-06-08T00:00:00"),
-.author = "Quint Daenen",
+.date = .date("2026-06-08T00:00:00"),
+.authors = ["Quint Daenen"],
 .layout = "post.shtml",
 .draft = false,
 .tags = ["zig", "zine"],
 .custom = {
-    .series = ["demo"],
+    "series": ["zine"],
 },
 ---
 

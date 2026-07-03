@@ -1,4 +1,5 @@
-Site {
+.zine_version = "0.11.3",
+.site = .simple(.{
     .title = "[we]blog",
     .host_url = "https://weblog.0x51.dev",
     .content_dir_path = ".content-cache",
@@ -15,15 +16,15 @@ Site {
         "fonts/SpaceGrotesk-LatinExt.woff2",
     ],
     .taxonomies = [
-        TaxonomyConfig {
+        .{
             .name = "tags",
             .layout = "tags.shtml",
             .term_layout = "tag.shtml",
         },
-        TaxonomyConfig {
+        .{
             .name = "series",
             .layout = "series.shtml",
             .term_layout = "serie.shtml",
         },
     ],
-}
+}),

@@ -1,13 +1,13 @@
 ---
 .title = "Tax Test Two",
 .description = "Second taxonomy smoke-test post.",
-.date = @date("2026-03-02T00:00:00"),
-.author = "Quint Daenen",
+.date = .date("2026-03-02T00:00:00"),
+.authors = ["Quint Daenen"],
 .layout = "post.shtml",
 .draft = false,
 .tags = ["zig", "tooling"],
 .custom = {
-    .series = ["demo"],
+    "series": ["zine"],
 },
 ---
 

@@ -332,10 +332,15 @@ figcaption a:hover {
     font-size: 0.9rem;
 }
 
-/* Post layout — narrow article column inside the standard body so sidenotes
-   float into the right gutter without changing page width. */
+/* Post layout — widen the page on posts so the sidenote gutter is ADDITIVE:
+   the reading column keeps a comfortable measure (700px, wider than the old
+   640) and the notes sit in extra space to its right, rather than shrinking
+   the text. 700 article + 280 gutter = 980 total. */
+body:has(> article) {
+    max-width: 980px;
+}
 body:has(> article) > article {
-    max-width: 640px;
+    max-width: 700px;
 }
 
 /* Sidenotes */
@@ -353,7 +358,10 @@ body:has(> article) > article {
     font-family: "Space Grotesk", sans-serif;
 }
 
-@media (max-width: 920px) {
+/* Below main+side width there's no room for the gutter: drop back to the
+   normal site width and inline the notes full-width in the flow. */
+@media (max-width: 980px) {
+    body:has(> article) { max-width: 920px; }
     body:has(> article) > article { max-width: none; }
     .sidenote {
         float: none;

@@ -1,0 +1,4 @@
+{
+  "source": "codeberg:quint/zig-gpu@306b4700eb5c89d5d4ac36f43bc70701b6ca5093",
+  "files": ["lab/milestone-a/s_endpgm.s", "lab/milestone-a/dispatch.zig"]
+}

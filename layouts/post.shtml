@@ -1,6 +1,6 @@
 <extend template="base.shtml">
 <head id="head">
-	<script type="application/ld+json" :html='$page.title.prefix("{\"@context\":\"https://schema.org\",\"@type\":\"BlogPosting\",\"headline\":\"").suffix("\",\"datePublished\":\"", $page.date.format("2006-01-02T15:04:05Z"), "\",\"author\":{\"@type\":\"Person\",\"name\":\"", $page.author, "\"},\"description\":\"", $page.description, "\",\"image\":\"", $site.host_url.addPath($site.asset("og.png").link()), "\",\"url\":\"", $site.host_url.addPath($page.link()), "\"}")'></script>
+	<script type="application/ld+json" :html='$page.title.prefix("{\"@context\":\"https://schema.org\",\"@type\":\"BlogPosting\",\"headline\":\"").suffix("\",\"datePublished\":\"", $page.date.format("2006-01-02T15:04:05Z"), "\",\"author\":{\"@type\":\"Person\",\"name\":\"", $page.authors.at(0), "\"},\"description\":\"", $page.description, "\",\"image\":\"", $site.host_url.addPath($site.asset("og.png").link()), "\",\"url\":\"", $site.host_url.addPath($page.link()), "\"}")'></script>
 </head>
 <body id="body">
 	<article>

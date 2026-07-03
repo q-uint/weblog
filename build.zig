@@ -63,6 +63,11 @@ const Post = struct {
     files: []const []const u8,
 };
 
+// std.Build.pathFromRoot was removed; reconstruct an absolute path under the build root.
+fn pathFromRoot(b: *std.Build, sub_path: []const u8) []u8 {
+    return b.pathResolve(&.{ b.root.root_dir.path orelse ".", sub_path });
+}
+
 fn forgeRawUrl(b: *std.Build, prefix: []const u8, repo: []const u8, commit: []const u8, file: []const u8) []const u8 {
     if (std.mem.eql(u8, prefix, "github"))
         return b.fmt("https://raw.githubusercontent.com/{s}/{s}/{s}", .{ repo, commit, file });
@@ -88,7 +93,7 @@ pub fn build(b: *std.Build) !void {
     var assets: std.ArrayList(zine.BuildAsset) = .empty;
     var posts: std.StringHashMap(Post) = .init(b.allocator);
 
-    var blog_dir = b.build_root.handle.openDir(io, "content/blog", .{ .iterate = true }) catch |e|
+    var blog_dir = b.root.root_dir.handle.openDir(io, "content/blog", .{ .iterate = true }) catch |e|
         std.debug.panic("open content/blog: {}", .{e});
     defer blog_dir.close(io);
 
@@ -98,7 +103,7 @@ pub fn build(b: *std.Build) !void {
         const slug = b.dupe(entry.name);
 
         const json_path = b.fmt("content/blog/{s}/code-deps.json", .{slug});
-        const json = b.build_root.handle.readFileAlloc(io, json_path, b.allocator, .unlimited) catch continue;
+        const json = b.root.root_dir.handle.readFileAlloc(io, json_path, b.allocator, .unlimited) catch continue;
 
         const parsed = std.json.parseFromSlice(struct {
             source: []const u8,
@@ -125,15 +130,15 @@ pub fn build(b: *std.Build) !void {
 
             const cache_rel = b.fmt(".snippet-cache/{s}/{s}", .{ commit, file });
 
-            b.build_root.handle.access(io, cache_rel, .{}) catch {
+            b.root.root_dir.handle.access(io, cache_rel, .{}) catch {
                 const cache_dir = std.fs.path.dirname(cache_rel).?;
-                b.build_root.handle.createDirPath(io, cache_dir) catch |e|
+                b.root.root_dir.handle.createDirPath(io, cache_dir) catch |e|
                     std.debug.panic("createDirPath {s}: {}", .{ cache_dir, e });
 
                 std.debug.print("fetching {s}\n", .{url});
                 const result = std.process.run(b.allocator, io, .{
                     .argv = &.{ "curl", "-sfL", url, "-o", cache_rel },
-                    .cwd = .{ .dir = b.build_root.handle },
+                    .cwd = .{ .dir = b.root.root_dir.handle },
                 }) catch |e| std.debug.panic("curl {s}: {}", .{ url, e });
                 if (result.term != .exited or result.term.exited != 0)
                     std.debug.panic("curl {s} failed: {s}", .{ url, result.stderr });
@@ -161,19 +166,25 @@ pub fn build(b: *std.Build) !void {
     const clean_out = b.addSystemCommand(&.{ "rm", "-rf" });
     clean_out.addDirectoryArg(b.path("zig-out"));
 
-    const zine_step = &zine.website(b, .{
+    const drafts = b.option(bool, "drafts", "Include draft pages") orelse false;
+
+    const website_run = zine.website(b, .{
         .build_assets = items,
-        .zine = .{ .path = null },
-    }).step;
+        .zine = .source,
+    });
+    if (drafts) website_run.addArg("--drafts");
+    const zine_step = &website_run.step;
     zine_step.dependOn(&clean_out.step);
     zine_step.dependOn(&og_posts_update.step);
     b.getInstallStep().dependOn(zine_step);
 
     const serve = b.step("serve", "Start the Zine dev server");
-    const serve_step = &zine.serve(b, .{
+    const serve_run = zine.serve(b, .{
         .build_assets = items,
-        .zine = .{ .path = null },
-    }).step;
+        .zine = .source,
+    });
+    if (drafts) serve_run.addArg("--drafts");
+    const serve_step = &serve_run.step;
     serve_step.dependOn(&og_posts_update.step);
     serve.dependOn(serve_step);
 
@@ -181,7 +192,7 @@ pub fn build(b: *std.Build) !void {
     // FONTCONFIG_FILE. Force the FreeType+fontconfig backend so the
     // local SpaceGrotesk-*.ttf gets picked up.
     const fc_dir = "assets/og";
-    const fc_file = b.pathFromRoot("assets/og/fonts.conf");
+    const fc_file = pathFromRoot(b, "assets/og/fonts.conf");
 
     // cwd is assets/og (so fontconfig finds fonts.conf's relative font paths);
     // the ../ on the SVG/PNG args climbs back up to assets/.
@@ -204,15 +215,15 @@ pub fn build(b: *std.Build) !void {
 
 fn addOgPostsSteps(b: *std.Build, og_posts: *std.Build.Step) !*std.Build.Step.UpdateSourceFiles {
     const io = b.graph.io;
-    const template = try b.build_root.handle.readFileAlloc(io, "assets/og/post-template.svg", b.allocator, .unlimited);
-    const fc_file = b.pathFromRoot("assets/og/fonts.conf");
+    const template = try b.root.root_dir.handle.readFileAlloc(io, "assets/og/post-template.svg", b.allocator, .unlimited);
+    const fc_file = pathFromRoot(b, "assets/og/fonts.conf");
 
     // One UpdateSourceFiles step collects all per-post PNGs and copies them
     // into content/blog/<slug>/og.png after rsvg-convert has rendered them.
     const update = b.addUpdateSourceFiles();
     og_posts.dependOn(&update.step);
 
-    var blog_dir = try b.build_root.handle.openDir(io, "content/blog", .{ .iterate = true });
+    var blog_dir = try b.root.root_dir.handle.openDir(io, "content/blog", .{ .iterate = true });
     defer blog_dir.close(io);
 
     var iter = blog_dir.iterate();
@@ -221,7 +232,7 @@ fn addOgPostsSteps(b: *std.Build, og_posts: *std.Build.Step) !*std.Build.Step.Up
         const slug = b.dupe(entry.name);
 
         const smd_path = b.fmt("content/blog/{s}/index.smd", .{slug});
-        const smd_bytes = b.build_root.handle.readFileAlloc(io, smd_path, b.allocator, .unlimited) catch |e|
+        const smd_bytes = b.root.root_dir.handle.readFileAlloc(io, smd_path, b.allocator, .unlimited) catch |e|
             std.debug.panic("read {s}: {}", .{ smd_path, e });
 
         const title_at = std.mem.indexOf(u8, smd_bytes, ".title = \"") orelse
@@ -322,10 +333,10 @@ fn renderTitleTspans(gpa: std.mem.Allocator, title: []const u8) ![]const u8 {
 
 fn populateContentCache(b: *std.Build, posts: *std.StringHashMap(Post)) void {
     const io = b.graph.io;
-    b.build_root.handle.createDirPath(io, ".content-cache") catch |e|
+    b.root.root_dir.handle.createDirPath(io, ".content-cache") catch |e|
         std.debug.panic("createDirPath .content-cache: {}", .{e});
 
-    var content_dir = b.build_root.handle.openDir(io, "content", .{ .iterate = true }) catch |e|
+    var content_dir = b.root.root_dir.handle.openDir(io, "content", .{ .iterate = true }) catch |e|
         std.debug.panic("open content: {}", .{e});
     defer content_dir.close(io);
 
@@ -340,11 +351,11 @@ fn populateContentCache(b: *std.Build, posts: *std.StringHashMap(Post)) void {
         const src = b.fmt("content/{s}", .{entry.path});
 
         if (std.fs.path.dirname(dst)) |d|
-            b.build_root.handle.createDirPath(io, d) catch |e|
+            b.root.root_dir.handle.createDirPath(io, d) catch |e|
                 std.debug.panic("createDirPath {s}: {}", .{ d, e });
 
         if (std.mem.endsWith(u8, entry.path, ".smd")) {
-            const src_bytes = b.build_root.handle.readFileAlloc(io, src, b.allocator, .unlimited) catch |e|
+            const src_bytes = b.root.root_dir.handle.readFileAlloc(io, src, b.allocator, .unlimited) catch |e|
                 std.debug.panic("read {s}: {}", .{ src, e });
             const out_bytes = rewriteSmd(b, src_bytes, posts);
             writeIfChanged(b, dst, out_bytes);
@@ -356,17 +367,17 @@ fn populateContentCache(b: *std.Build, posts: *std.StringHashMap(Post)) void {
 
 fn writeIfChanged(b: *std.Build, dst: []const u8, data: []const u8) void {
     const io = b.graph.io;
-    if (b.build_root.handle.readFileAlloc(io, dst, b.allocator, .unlimited)) |existing| {
+    if (b.root.root_dir.handle.readFileAlloc(io, dst, b.allocator, .unlimited)) |existing| {
         if (std.mem.eql(u8, existing, data)) return;
     } else |_| {}
 
-    b.build_root.handle.writeFile(io, .{ .sub_path = dst, .data = data }) catch |e|
+    b.root.root_dir.handle.writeFile(io, .{ .sub_path = dst, .data = data }) catch |e|
         std.debug.panic("write {s}: {}", .{ dst, e });
 }
 
 fn copyIfStale(b: *std.Build, src: []const u8, dst: []const u8) void {
     const io = b.graph.io;
-    _ = b.build_root.handle.updateFile(io, src, b.build_root.handle, dst, .{}) catch |e|
+    _ = b.root.root_dir.handle.updateFile(io, src, b.root.root_dir.handle, dst, .{}) catch |e|
         std.debug.panic("copy {s} -> {s}: {}", .{ src, dst, e });
 }
 
